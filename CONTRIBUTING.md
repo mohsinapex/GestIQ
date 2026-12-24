@@ -2,7 +2,7 @@
 
 Thank you for considering a contribution to GestureSense.
 
-GestureSense is maintained by **Saad Kamal** and is intended to be approachable for people interested in browser-based computer vision, gesture interfaces, and interaction prototypes.
+GestureSense is maintained by **MOHSIN RAZA** and is intended to be approachable for people interested in browser-based computer vision, gesture interfaces, and interaction prototypes.
 
 ## Development Setup
 
@@ -62,4 +62,4 @@ When reporting a bug, please include:
 
 ## Project Owner
 
-Primary contributor and maintainer: **Saad Kamal**
+Primary contributor and maintainer: **MOHSIN RAZA**
