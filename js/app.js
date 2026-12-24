@@ -103,7 +103,7 @@ let staleFrameCount = 0;
 let hudCache = { handCount: -1, gesture: '', panelsKey: '', expression: '' };
 let faceState = null;
 let stableFaceExpression = null;
-let gestureControlEnabled = true;
+let gestureControlEnabled = false;
 let landmarkOverlayEnabled = true;
 let faceTrackingEnabled = true;
 let controlMode = 'mouse';
@@ -1051,7 +1051,7 @@ async function startApp() {
     if (document.getElementById('camera-badge')) document.getElementById('camera-badge').textContent = 'Live';
     document.getElementById('sidebar-status')?.classList.add('live');
     document.getElementById('sidebar-status') && (document.getElementById('sidebar-status').textContent = 'Camera live');
-    ['gesture-toggle', 'overlay-toggle'].forEach(id => document.getElementById(id)?.removeAttribute('disabled'));
+    ['gesture-toggle', 'drawing-toggle', 'overlay-toggle'].forEach(id => document.getElementById(id)?.removeAttribute('disabled'));
     document.getElementById('tracking-status') && (document.getElementById('tracking-status').textContent = 'Active');
   } catch (err) {
     loading.classList.add('hidden');
@@ -1091,16 +1091,23 @@ async function stopApp() {
   if (document.getElementById('camera-badge')) document.getElementById('camera-badge').textContent = 'Offline';
   document.getElementById('sidebar-status')?.classList.remove('live');
   document.getElementById('sidebar-status') && (document.getElementById('sidebar-status').textContent = 'Camera offline');
-  ['gesture-toggle', 'overlay-toggle'].forEach(id => document.getElementById(id)?.setAttribute('disabled', ''));
+  window.gestIQControls?.setGestureControl(false);
+  window.gestIQControls?.setControlMode('mouse');
+  ['gesture-toggle', 'drawing-toggle', 'overlay-toggle'].forEach(id => document.getElementById(id)?.setAttribute('disabled', ''));
   document.getElementById('tracking-status') && (document.getElementById('tracking-status').textContent = 'Waiting');
-  document.getElementById('gesture-toggle') && (document.getElementById('gesture-toggle').textContent = 'Enable gesture controls');
 }
 
 window.gestIQControls = {
-  setGestureControl(enabled) { gestureControlEnabled = enabled; },
+  setGestureControl(enabled) {
+    gestureControlEnabled = enabled;
+    window.dispatchEvent(new CustomEvent('gestiq:gesture-control', { detail: enabled }));
+  },
   setLandmarks(enabled) { landmarkOverlayEnabled = enabled; },
   setFaceTracking(enabled) { faceTrackingEnabled = enabled; },
-  setControlMode(mode) { controlMode = mode; },
+  setControlMode(mode) {
+    controlMode = mode;
+    window.dispatchEvent(new CustomEvent('gestiq:control-mode', { detail: mode }));
+  },
 };
 
 const browserHint = document.getElementById('browser-hint');

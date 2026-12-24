@@ -30,8 +30,8 @@ let isPinching = false;
 let isDragging = false;
 let lastScrollY = null;
 let lastGestureId = '';
-let brushColor = '#4fdcff';
-let brushSize = 6;
+let brushColor = document.getElementById('brush-color')?.value || '#4fdcff';
+let brushSize = Number(document.getElementById('brush-size')?.value || 6);
 let eraser = false;
 let undoStack = [];
 let redoStack = [];
@@ -47,6 +47,56 @@ const cursorEl = document.getElementById('virtual-cursor');
 const gestureHistory = document.getElementById('gesture-history');
 const historyItems = [];
 
+function updateToggle(button, enabled, enabledLabel, disabledLabel) {
+  if (!button) return;
+  button.setAttribute('aria-checked', String(enabled));
+  button.classList.toggle('active', enabled);
+  const label = button.closest('.toggle-row')?.querySelector('.toggle-label');
+  if (label) label.textContent = enabled ? enabledLabel : disabledLabel;
+}
+
+function syncControlToggles() {
+  updateToggle(
+    document.getElementById('gesture-toggle'),
+    gestureControlEnabled,
+    'Disable Gesture Controls',
+    'Enable Gesture Controls'
+  );
+  updateToggle(
+    document.getElementById('drawing-toggle'),
+    controlMode === 'draw',
+    'Disable Air Drawing',
+    'Enable Air Drawing'
+  );
+}
+
+function setGestureControl(enabled) {
+  gestureControlEnabled = enabled;
+  window.gestIQControls?.setGestureControl(enabled);
+  syncControlToggles();
+}
+
+function setControlMode(mode) {
+  if (controlMode === 'draw' && mode !== 'draw') finishAirStroke();
+  controlMode = mode;
+  window.gestIQControls?.setControlMode(mode);
+  document.getElementById('drawing-canvas')?.classList.toggle('drawing-active', mode === 'draw');
+  syncControlToggles();
+}
+
+window.addEventListener('gestiq:gesture-control', event => {
+  gestureControlEnabled = event.detail;
+  syncControlToggles();
+});
+
+window.addEventListener('gestiq:control-mode', event => {
+  const mode = event.detail;
+  if (controlMode === 'draw' && mode !== 'draw') finishAirStroke();
+  controlMode = mode;
+  document.getElementById('drawing-canvas')?.classList.toggle('drawing-active', mode === 'draw');
+  syncControlToggles();
+});
+
 function openView(name) {
   document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
@@ -60,16 +110,13 @@ function openView(name) {
 
 document.querySelectorAll('[data-view]').forEach(button => {
   button.addEventListener('click', () => {
-    if (button.dataset.view !== 'dashboard') controlMode = 'mouse';
-    window.gestIQControls?.setControlMode(controlMode);
+    if (button.dataset.view !== 'dashboard') setControlMode('mouse');
     openView(button.dataset.view);
   });
 });
 
 document.getElementById('gesture-toggle')?.addEventListener('click', event => {
-  gestureControlEnabled = !gestureControlEnabled;
-  window.gestIQControls?.setGestureControl(gestureControlEnabled);
-  event.currentTarget.textContent = gestureControlEnabled ? 'Disable gesture controls' : 'Enable gesture controls';
+  setGestureControl(!gestureControlEnabled);
 });
 
 document.getElementById('overlay-toggle')?.addEventListener('click', event => {
@@ -78,29 +125,20 @@ document.getElementById('overlay-toggle')?.addEventListener('click', event => {
   event.currentTarget.textContent = landmarksEnabled ? 'Hide landmarks' : 'Show landmarks';
 });
 
-document.getElementById('drawing-toggle')?.addEventListener('click', event => {
-  controlMode = controlMode === 'draw' ? 'mouse' : 'draw';
-  gestureControlEnabled = controlMode === 'draw';
-  window.gestIQControls?.setControlMode(controlMode);
-  window.gestIQControls?.setGestureControl(gestureControlEnabled);
-  event.currentTarget.textContent = controlMode === 'draw' ? 'Disable air drawing' : 'Enable air drawing';
-  drawingCanvas?.classList.toggle('drawing-active', controlMode === 'draw');
-  resizeDrawingCanvas();
+document.getElementById('drawing-toggle')?.addEventListener('click', () => {
+  setControlMode(controlMode === 'draw' ? 'mouse' : 'draw');
 });
 
 document.getElementById('mode-toggle')?.addEventListener('click', event => {
-  controlMode = controlMode === 'mouse' ? 'draw' : 'mouse';
-  window.gestIQControls?.setControlMode(controlMode);
+  setControlMode(controlMode === 'mouse' ? 'draw' : 'mouse');
   event.currentTarget.textContent = controlMode === 'mouse' ? 'Mouse mode' : 'Drawing mode';
   openView(controlMode === 'draw' ? 'drawing' : 'dashboard');
 });
 
 document.getElementById('mouse-enable')?.addEventListener('click', () => {
-  gestureControlEnabled = true;
-  controlMode = 'mouse';
-  window.gestIQControls?.setGestureControl(true);
+  setGestureControl(true);
+  setControlMode('mouse');
   openView('dashboard');
-  document.getElementById('gesture-toggle') && (document.getElementById('gesture-toggle').textContent = 'Disable gesture controls');
 });
 
 document.getElementById('mouse-sensitivity')?.addEventListener('input', event => {
@@ -464,10 +502,10 @@ function recognizeStroke(points) {
 
 function commitRecognizedShape(points) {
   if (shapeTool === 'freehand') return;
+  if (points.length < 2) return;
   const start = { x: Math.min(...points.map(p => p.x)), y: Math.min(...points.map(p => p.y)) };
   const end = { x: Math.max(...points.map(p => p.x)), y: Math.max(...points.map(p => p.y)) };
   const recognized = recognizeStroke(points);
-  if (recognized === 'freehand') return;
 
   drawingCtx.save();
   drawingCtx.lineCap = 'round';
@@ -475,7 +513,10 @@ function commitRecognizedShape(points) {
   drawingCtx.lineWidth = brushSize;
   drawingCtx.strokeStyle = brushColor;
   drawingCtx.beginPath();
-  if (recognized === 'line') {
+  if (recognized === 'freehand') {
+    drawingCtx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) drawingCtx.lineTo(points[i].x, points[i].y);
+  } else if (recognized === 'line') {
     drawingCtx.moveTo(points[0].x, points[0].y);
     drawingCtx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
   } else if (recognized === 'rectangle') {
@@ -500,7 +541,7 @@ function commitRecognizedShape(points) {
   }
   drawingCtx.stroke();
   drawingCtx.restore();
-  recordGesture(`Recognized ${recognized}`);
+  recordGesture(recognized === 'freehand' ? 'Air freehand' : `Recognized ${recognized}`);
 }
 
 function canvasPoint(event) {
@@ -543,7 +584,6 @@ function moveCanvasStroke(event) {
     shapePreview = point;
     return;
   }
-  airStrokePoints.push({ x, y });
   if (!lastDrawPoint) {
     lastDrawPoint = point;
     return;
@@ -592,33 +632,98 @@ if (drawingCanvas) {
 let drawingPointer = null;
 let lastDrawPoint = null;
 let airStrokePoints = [];
+let airPreviewImage = null;
+let airStrokeId = 0;
+
+function isDrawingPinched(hand) {
+  const landmarks = hand.landmarks;
+  const palmWidth = dist(landmarks[5], landmarks[17]);
+  if (!palmWidth) return false;
+  return dist(landmarks[4], landmarks[8]) < palmWidth * (drawingPointer ? 0.32 : 0.24);
+}
+
+function renderAirPreview() {
+  if (!drawingPointer || !drawingCtx) return;
+  if (airPreviewImage && !airPreviewImage.complete) return;
+
+  drawingCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+  if (airPreviewImage?.naturalWidth) {
+    drawingCtx.drawImage(airPreviewImage, 0, 0, drawingCanvas.width, drawingCanvas.height);
+  }
+
+  if (shapeTool === 'auto') {
+    drawingCtx.save();
+    drawingCtx.lineCap = 'round';
+    drawingCtx.lineJoin = 'round';
+    drawingCtx.lineWidth = brushSize;
+    drawingCtx.strokeStyle = brushColor;
+    drawingCtx.beginPath();
+    airStrokePoints.forEach((point, index) => {
+      if (index === 0) drawingCtx.moveTo(point.x, point.y);
+      else drawingCtx.lineTo(point.x, point.y);
+    });
+    drawingCtx.stroke();
+    drawingCtx.restore();
+  } else if (shapeTool !== 'freehand' && shapeStart && shapePreview) {
+    drawShape(drawingCtx, shapeStart, shapePreview, true);
+  }
+}
+
+function finishAirStroke() {
+  const wasDrawing = Boolean(drawingPointer);
+  const points = airStrokePoints.slice();
+  const background = airPreviewImage;
+  const strokeId = airStrokeId;
+  drawingPointer = null;
+  lastDrawPoint = null;
+  airStrokePoints = [];
+  airPreviewImage = null;
+  shapeStart = null;
+  shapePreview = null;
+
+  if (!wasDrawing || shapeTool === 'freehand') return;
+
+  const finalize = () => {
+    if (strokeId !== airStrokeId) return;
+    drawingCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+    if (background?.naturalWidth) {
+      drawingCtx.drawImage(background, 0, 0, drawingCanvas.width, drawingCanvas.height);
+    }
+    commitRecognizedShape(points);
+  };
+
+  if (background && !background.complete) background.addEventListener('load', finalize, { once: true });
+  else finalize();
+}
 
 function processAirDrawing() {
-  if (!gestureControlEnabled || controlMode !== 'draw' || !drawingCanvas) return;
-  const hand = window.gestIQHands?.find(h => h.fingerStates?.index);
+  if (controlMode !== 'draw' || !drawingCanvas) return;
+  const hands = window.gestIQHands || [];
+  const hand = hands.find(isDrawingPinched) || hands[0];
   if (!hand) {
-    drawingPointer = null;
-    lastDrawPoint = null;
+    finishAirStroke();
     return;
   }
 
   const point = hand.landmarks[8];
   const rect = drawingCanvas.getBoundingClientRect();
-  const x = ((1 - point.x) * innerWidth - rect.left) * (drawingCanvas.width / rect.width);
-  const y = (point.y * innerHeight - rect.top) * (drawingCanvas.height / rect.height);
-  if (x < 0 || y < 0 || x > drawingCanvas.width || y > drawingCanvas.height) return;
+  const screenX = (1 - point.x) * innerWidth;
+  const screenY = point.y * innerHeight;
+  const x = (screenX - rect.left) * (drawingCanvas.width / rect.width);
+  const y = (screenY - rect.top) * (drawingCanvas.height / rect.height);
+  if (x < 0 || y < 0 || x > drawingCanvas.width || y > drawingCanvas.height) {
+    finishAirStroke();
+    return;
+  }
 
-  const states = hand.fingerStates || {};
-  const drawing = states.index && !states.middle && !states.ring && !states.pinky;
-  if (!drawing) {
-    drawingPointer = null;
-    if (airStrokePoints.length >= 8) {
-      commitRecognizedShape(airStrokePoints);
-      airStrokePoints = [];
-    }
-    shapeStart = null;
-    shapePreview = null;
-    lastDrawPoint = null;
+  if (document.elementFromPoint(screenX, screenY)?.closest('.camera-toolbar')) {
+    finishAirStroke();
+    return;
+  }
+
+  setCursorPosition(screenX, screenY);
+  if (!isDrawingPinched(hand)) {
+    finishAirStroke();
     return;
   }
 
@@ -626,29 +731,32 @@ function processAirDrawing() {
     saveDrawingSnapshot();
     drawingPointer = { x, y };
     airStrokePoints = [{ x, y }];
+    airStrokeId++;
+    const snapshot = undoStack[undoStack.length - 1];
+    if (shapeTool !== 'freehand' && snapshot) {
+      airPreviewImage = new Image();
+      const currentStrokeId = airStrokeId;
+      airPreviewImage.onload = () => {
+        if (currentStrokeId === airStrokeId) renderAirPreview();
+      };
+      airPreviewImage.src = snapshot;
+    }
     if (shapeTool !== 'freehand') {
       shapeStart = { x, y };
       shapePreview = { x, y };
     }
+  } else if (dist(drawingPointer, { x, y }) > 2) {
+    airStrokePoints.push({ x, y });
   }
-  if (shapeTool !== 'freehand' && shapeStart) {
-    const snapshot = undoStack[undoStack.length - 1];
-    if (snapshot) {
-      const image = new Image();
-      image.onload = () => {
-        drawingCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
-        drawingCtx.drawImage(image, 0, 0, drawingCanvas.width, drawingCanvas.height);
-        drawShape(drawingCtx, shapeStart, { x, y }, true);
-      };
-      image.src = snapshot;
-    } else {
-      drawShape(drawingCtx, shapeStart, { x, y }, true);
-    }
+
+  if (shapeTool !== 'freehand') {
     shapePreview = { x, y };
-    setCursorPosition(x + rect.left, y + rect.top);
+    renderAirPreview();
+    drawingPointer = { x, y };
     recordGesture(`Air ${shapeTool}`);
     return;
   }
+
   drawingCtx.save();
   drawingCtx.lineCap = 'round';
   drawingCtx.lineJoin = 'round';
@@ -666,7 +774,7 @@ function processAirDrawing() {
   drawingCtx.stroke();
   drawingCtx.restore();
   lastDrawPoint = { x, y };
-  setCursorPosition(x + rect.left, y + rect.top);
+  drawingPointer = { x, y };
   recordGesture('Air draw');
 }
 
@@ -763,4 +871,5 @@ function loop() {
 window.addEventListener('resize', resizeDrawingCanvas);
 renderMappings();
 resizeDrawingCanvas();
+syncControlToggles();
 loop();
