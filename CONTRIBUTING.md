@@ -1,6 +1,6 @@
-# Contributing to GestureSense
+# Contributing to GestIQ
 
-Thank you for considering a contribution to GestureSense.
+Thank you for considering a contribution to GestIQ.
 
 GestureSense is maintained by **MOHSIN RAZA** and is intended to be approachable for people interested in browser-based computer vision, gesture interfaces, and interaction prototypes.
 
