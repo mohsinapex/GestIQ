@@ -1,0 +1,356 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GestIQ — Hand Tracking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D4D4D8',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'light-primary': '#5D5E62',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D4D4D8',
+        'light-on-primary-container': '#5A5B5F',
+        'light-secondary': '#5E5E5F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E1DFE0',
+        'light-on-secondary-container': '#636264',
+        'light-tertiary': '#655D58',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#DED2CC',
+        'light-on-tertiary-container': '#625A55',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FD',
+        'light-on-background': '#1B1B1F',
+        'light-surface': '#FAF9FD',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FAF9FD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EC',
+        'light-surface-container-highest': '#E3E2E6',
+        'light-on-surface': '#1B1B1F',
+        'light-surface-variant': '#E2E2E6',
+        'light-on-surface-variant': '#45474A',
+        'light-outline': '#76777B',
+        'light-outline-variant': '#C6C6CA',
+        'light-inverse-surface': '#2F3034',
+        'light-inverse-on-surface': '#F2F0F4',
+        'light-inverse-primary': '#C6C6CA',
+        'dark-primary': '#F1F0F4',
+        'dark-on-primary': '#2F3034',
+        'dark-primary-container': '#D4D4D8',
+        'dark-on-primary-container': '#5A5B5F',
+        'dark-secondary': '#C8C6C7',
+        'dark-on-secondary': '#303032',
+        'dark-secondary-container': '#49494A',
+        'dark-on-secondary-container': '#B9B8B9',
+        'dark-tertiary': '#FBEEE8',
+        'dark-on-tertiary': '#362F2B',
+        'dark-tertiary-container': '#DED2CC',
+        'dark-on-tertiary-container': '#625A55',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E3E2E6',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#38393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1F',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343538',
+        'dark-on-surface': '#E3E2E6',
+        'dark-surface-variant': '#45474A',
+        'dark-on-surface-variant': '#C6C6CA',
+        'dark-outline': '#909094',
+        'dark-outline-variant': '#45474A',
+        'dark-inverse-surface': '#E3E2E6',
+        'dark-inverse-on-surface': '#2F3034',
+        'dark-inverse-primary': '#5D5E62',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Mona Sans"', 'sans-serif'],
+        'title': ['"Mona Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg-mobile': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- macOS Source-List Sidebar -->
+    <aside class="w-56 min-h-[1024px] bg-dark-surface-container-low border-r border-dark-outline-variant flex flex-col justify-between shrink-0 p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-md">
+        <div class="flex items-center justify-between px-sm pt-xs pb-sm border-b border-dark-outline-variant">
+          <div class="flex items-center gap-sm">
+            <svg class="w-6 h-6 text-dark-primary shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="1.5"></rect>
+              <circle cx="14" cy="9" r="2" fill="currentColor"></circle>
+              <circle cx="9" cy="14" r="1.75" fill="currentColor"></circle>
+              <circle cx="19" cy="14" r="1.75" fill="currentColor"></circle>
+              <circle cx="14" cy="19" r="2" fill="currentColor"></circle>
+              <path d="M14 11V17M10.5 14H17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+            <span class="font-headline text-title-md text-dark-on-surface">GestIQ</span>
+          </div>
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-dark-outline-variant"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-dark-outline-variant"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-dark-outline-variant"></span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <span class="px-sm font-label text-label-sm text-dark-on-surface-variant">Workspace</span>
+            <a href="../dashboard/Dashboard.html" class="flex items-center gap-sm px-sm py-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">videocam</span>
+              <span class="font-label text-label-lg">Dashboard</span>
+            </a>
+            <a href="../presentation/Presentation.html" class="flex items-center gap-sm px-sm py-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">slideshow</span>
+              <span class="font-label text-label-lg">Presentation</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="px-sm font-label text-label-sm text-dark-on-surface-variant">Tracking</span>
+            <a href="../hand-tracking/HandTracking.html" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-dark-surface-container-high text-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">pan_tool</span>
+              <span class="font-label text-label-lg">Hand Tracking</span>
+            </a>
+            <a href="../virtual-mouse/VirtualMouse.html" class="flex items-center gap-sm px-sm py-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">mouse</span>
+              <span class="font-label text-label-lg">Virtual Mouse</span>
+            </a>
+            <a href="../face-tracking/FaceTracking.html" class="flex items-center gap-sm px-sm py-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">face</span>
+              <span class="font-label text-label-lg">Face Tracking</span>
+            </a>
+            <a href="../gesture-mapping/GestureMapping.html" class="flex items-center gap-sm px-sm py-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">tune</span>
+              <span class="font-label text-label-lg">Gesture Mapping</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="px-sm font-label text-label-sm text-dark-on-surface-variant">System</span>
+            <a href="../settings/Settings.html" class="flex items-center gap-sm px-sm py-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">settings</span>
+              <span class="font-label text-label-lg">Settings</span>
+            </a>
+            <a href="../about/About.html" class="flex items-center gap-sm px-sm py-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">info</span>
+              <span class="font-label text-label-lg">About</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-sm border-t border-dark-outline-variant px-sm flex items-center justify-between gap-sm">
+        <span class="font-label text-label-sm text-dark-on-surface-variant">Mohsin Raza</span>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant">v2.4</span>
+      </div>
+    </aside>
+
+    <!-- Main Window Content -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <header class="h-14 px-lg border-b border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-md shrink-0">
+        <h1 class="font-headline text-title-md text-dark-on-surface">Hand Tracking</h1>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">videocam</span>
+            <span class="font-label text-label-lg">Start Webcam</span>
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-highest transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">videocam_off</span>
+            <span class="font-label text-label-lg">Stop Webcam</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-lg grid grid-cols-1 lg:grid-cols-12 gap-md">
+        <section class="lg:col-span-7 flex flex-col gap-md">
+          <div class="relative bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg overflow-hidden min-h-[400px]">
+            <img src="images/image_1.png" alt="Hand tracking skeletal feed" class="w-full h-[400px] object-cover">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 800 400" fill="none" aria-hidden="true">
+              <g stroke="#F1F0F4" stroke-width="1.5">
+                <line x1="475" y1="260" x2="473" y2="210"></line>
+                <line x1="473" y1="210" x2="471" y2="165"></line>
+                <line x1="471" y1="165" x2="470" y2="122"></line>
+                <line x1="475" y1="260" x2="455" y2="224"></line>
+                <line x1="475" y1="260" x2="495" y2="220"></line>
+                <line x1="475" y1="260" x2="510" y2="228"></line>
+              </g>
+              <g fill="#E3E2E6" stroke="#121316" stroke-width="1">
+                <circle cx="475" cy="260" r="4"></circle>
+                <circle cx="473" cy="210" r="3.5"></circle>
+                <circle cx="471" cy="165" r="3.5"></circle>
+                <circle cx="470" cy="122" r="4.5" fill="#F1F0F4"></circle>
+                <circle cx="455" cy="224" r="3.5"></circle>
+                <circle cx="495" cy="220" r="3.5"></circle>
+                <circle cx="510" cy="228" r="3.5"></circle>
+              </g>
+            </svg>
+            <div class="absolute top-md left-md flex items-center gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm">
+                <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                Live
+              </span>
+              <span class="inline-flex items-center px-sm py-xs rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-mono text-mono-sm tabular-nums">Hands detected: 1</span>
+              <span class="inline-flex items-center px-sm py-xs rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-mono text-mono-sm tabular-nums">FPS: 30</span>
+            </div>
+          </div>
+
+          <article class="bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-md flex flex-col gap-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-dark-on-surface">Gesture History</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">0 events</span>
+            </header>
+            <div class="py-lg border border-dashed border-dark-outline-variant rounded flex flex-col items-center justify-center text-center gap-xs">
+              <span class="material-symbols-outlined text-[22px] text-dark-on-surface-variant" aria-hidden="true">history</span>
+              <p class="font-body text-body-md text-dark-on-surface">No gestures recorded yet</p>
+              <p class="font-label text-label-sm text-dark-on-surface-variant">Perform a mapped gesture in front of the camera to log activity.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="lg:col-span-5 flex flex-col gap-md">
+          <article class="bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-md flex flex-col gap-sm">
+            <header class="flex items-center justify-between pb-xs border-b border-dark-outline-variant">
+              <h2 class="font-headline text-title-md text-dark-on-surface">Finger Status</h2>
+              <span class="font-mono text-mono-sm text-dark-primary tabular-nums">Right Hand • 98.4%</span>
+            </header>
+            <div class="flex flex-col divide-y divide-dark-outline-variant">
+              <div class="py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Thumb</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Curled (0.28)</span>
+              </div>
+              <div class="py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Index</span>
+                <span class="font-mono text-mono-sm text-dark-primary tabular-nums">Extended (0.96)</span>
+              </div>
+              <div class="py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Middle</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Curled (0.14)</span>
+              </div>
+              <div class="py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Ring</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Curled (0.11)</span>
+              </div>
+              <div class="py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Pinky</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Curled (0.16)</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-dark-surface-container-low border border-dark-outline-variant rounded-lg p-md flex flex-col gap-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-dark-on-surface">Key Landmarks (21-pt)</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Normalized</span>
+            </header>
+            <div class="overflow-x-auto border border-dark-outline-variant rounded">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-dark-surface-container border-b border-dark-outline-variant">
+                    <th class="px-sm py-xs font-label text-label-sm text-dark-on-surface-variant">ID</th>
+                    <th class="px-sm py-xs font-label text-label-sm text-dark-on-surface-variant">Joint</th>
+                    <th class="px-sm py-xs font-label text-label-sm text-dark-on-surface-variant">X / Y / Z</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant font-mono text-mono-sm tabular-nums">
+                  <tr>
+                    <td class="px-sm py-xs text-dark-on-surface-variant">00</td>
+                    <td class="px-sm py-xs font-body text-body-md text-dark-on-surface">Wrist</td>
+                    <td class="px-sm py-xs text-dark-on-surface-variant">0.59, 0.65, -0.02</td>
+                  </tr>
+                  <tr>
+                    <td class="px-sm py-xs text-dark-on-surface-variant">04</td>
+                    <td class="px-sm py-xs font-body text-body-md text-dark-on-surface">Thumb Tip</td>
+                    <td class="px-sm py-xs text-dark-on-surface-variant">0.54, 0.49, -0.04</td>
+                  </tr>
+                  <tr>
+                    <td class="px-sm py-xs text-dark-primary">08</td>
+                    <td class="px-sm py-xs font-body text-body-md text-dark-on-surface">Index Tip</td>
+                    <td class="px-sm py-xs text-dark-primary">0.58, 0.29, -0.06</td>
+                  </tr>
+                  <tr>
+                    <td class="px-sm py-xs text-dark-on-surface-variant">12</td>
+                    <td class="px-sm py-xs font-body text-body-md text-dark-on-surface">Middle Tip</td>
+                    <td class="px-sm py-xs text-dark-on-surface-variant">0.61, 0.61, -0.01</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

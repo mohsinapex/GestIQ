@@ -1,0 +1,24 @@
+# Local OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+/.agents/
+/.claude/
+/skills-lock.json
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+*.local
+coverage/
+.render/
+
+# Dependency/build folders in case contributors add tooling later
+node_modules/
+dist/
+build/
+
+# Environment files should not be committed
+.env
+.env.*
