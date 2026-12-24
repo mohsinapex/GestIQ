@@ -1114,33 +1114,5 @@ const browserHint = document.getElementById('browser-hint');
 if (browserHint && isEmbeddedBrowser) {
   browserHint.classList.remove('hidden');
 }
-const video = document.getElementById("webcam");
-let mediaStream = null;
 
-async function startWebcam() {
-  try {
-    mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
-    video.srcObject = mediaStream;
-    await video.play();
-
-    // Hide snow & pause animation loop while tracking runs
-    SnowEffect.stop();
-
-    // ...start your hand/face recognition loop here...
-  } catch (err) {
-    console.error("Webcam failed to start:", err);
-    // Snow stays active if camera permission is denied
-  }
-}
-
-function stopWebcam() {
-  if (mediaStream) {
-    mediaStream.getTracks().forEach((track) => track.stop());
-    mediaStream = null;
-  }
-  video.srcObject = null;
-
-  // Bring snow back on the idle screen
-  SnowEffect.start();
-}
 
