@@ -89,7 +89,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 #overlay { z-index: 2; pointer-events: none; }
 #drawing-canvas { z-index: 3; pointer-events: none; }
 #drawing-canvas.drawing-active { pointer-events: auto; touch-action: none; }
-.camera-empty { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #28282B; text-align: center; pointer-events: none; }
+.camera-empty { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #0F0F0F; text-align: center; pointer-events: none; }
 .camera-empty.hidden { display: none; }
 .camera-empty strong { font-size: 15px; }
 .camera-empty span { color: var(--muted); font-size: 14px; }
