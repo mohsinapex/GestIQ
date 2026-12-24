@@ -1,4 +1,6 @@
+<div align="center">
 # GestIQ
+</div>
 
 <div align="center">
   <img src="GestIQ%20Gesture%20Tech%20Logo.png" alt="GestIQ logo" width="180">
