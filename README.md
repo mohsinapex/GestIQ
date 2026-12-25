@@ -96,7 +96,6 @@ GestIQ/
 ├── css/                  # Application styles
 ├── js/                   # Gesture, face, and application logic
 ├── docs/                 # Project documentation
-├── stitch_gestiq_ai_gesture_dashboard/ # Dashboard assets/screens
 ├── index.html            # Main application page
 ├── server.js             # Express server
 ├── package.json          # Scripts and dependencies
@@ -124,6 +123,7 @@ When testing contributions, cover:
 - Strong and weak lighting
 - Neutral and expressive faces
 - Gesture controls and air drawing
+- Full body tracking
 
 Avoid changes that upload webcam frames or landmarks to remote services.
 
