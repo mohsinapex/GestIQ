@@ -108,8 +108,8 @@ GestIQ/
 **Mohsin Raza** — developer and creator of GestIQ.
 
 - [GitHub](https://github.com/mohsinapex)
-- [LinkedIn](https://www.linkedin.com/in/mohsinaoex)
-- [Telegram](https://t.me/mohsinaoex)
+- [LinkedIn](https://www.linkedin.com/in/mohsinapex)
+- [Telegram](https://t.me/mohsinapex)
 - [Email](mailto:mohsinapexx@gmail.com)
 
 ## Contributing
